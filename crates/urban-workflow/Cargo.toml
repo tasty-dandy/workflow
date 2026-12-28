@@ -14,7 +14,9 @@ categories = ["parser-implementations", "development-tools"]
 exclude = ["tests"]
 
 [features]
-default = ["schemas"]
+default = ["jslt", "schemas"]
+# Langage `jslt` des artefacts et templates des messages d'action.
+jslt = ["dep:urban-json"]
 # Validation des événements, états et artefacts par JSON Schema (écrits en YAML).
 schemas = ["dep:jsonschema", "dep:serde-saphyr"]
 
@@ -27,6 +29,7 @@ serde_json = { version = "1.0", features = ["preserve_order"] }
 sha2 = "0.11"
 uuid = { version = "1.26", features = ["v4"] }
 jsonschema = { version = "0.68", default-features = false, optional = true }
+urban-json = { version = "0.9", features = ["serde_json"], optional = true }
 serde-saphyr = { version = "3.2", optional = true }
 
 [lints]

@@ -229,8 +229,8 @@ DEFINE ACTION Archiver (TEXT dossier) 'archivage' AS @archiver;
 
 Une action est un **message poussé vers l'extérieur** (bus, file, API…)
 quand le workflow la déclenche. Contrairement aux règles, elle n'a pas
-d'implémentation : le moteur construit son message JSON, qu'un
-`ActionTranslator` peut remplacer.
+d'implémentation : le moteur construit son message JSON, mis en forme par un
+template ([guide-messages.md](guide-messages.md)).
 
 Extension urban-workflow : une action peut aussi référencer une méthode
 (`AS @script`), pour la même raison que les règles. La référence est
@@ -248,12 +248,11 @@ DEFINE ARTIFACT RequeteFacture 'corps de la requête de facturation'
 ```
 
 Extension urban-workflow : un artefact est un document JSON **nommé**,
-produit par un script (`USING @…`) et validé par un
+produit par un script (`USING @…`, en général `jslt`) et validé par un
 schéma facultatif (`AS @…`). Il fournit une donnée bien formée à une
 action : `EXECUTE AppelerFacturation(corps = @artifact.RequeteFacture)`.
-Pas de paramètres : le script lit le contexte. Le langage `jslt` des
-artefacts n'est pas encore disponible dans la version Rust ; une
-`expression` ou un langage enregistré par l'application conviennent.
+Pas de paramètres : le script lit le contexte. Détails :
+[guide-artefacts.md](guide-artefacts.md).
 
 ### Constantes
 
@@ -730,12 +729,13 @@ Le chargement échoue tôt, avec des messages positionnés
 | `UnknownSchema` | `AS @schema` absent du `SchemaRegistry` |
 | `UnknownScript` | `AS @script` ou `USING @script` absent du `ScriptRegistry` |
 
-Pendant le traitement d'un événement, deux erreurs propres au langage
+Pendant le traitement d'un événement, trois erreurs propres au langage
 interrompent l'intégration (l'événement pourra être rejoué) :
 
 | Erreur | Cause |
 |---|---|
 | `Schema` | le payload ne respecte pas le schéma de l'événement (`AS @schema`) |
+| `Template` | le template du message d'une action échoue |
 | `Artifact` | le JSON produit par un artefact ne respecte pas son schéma, ou son script échoue |
 
 Ces noms sont les variantes de `ErrorKind`, donnée par `Error::kind()`.

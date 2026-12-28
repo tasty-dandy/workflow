@@ -15,7 +15,7 @@ EXTRA = Path(__file__).with_name("extra.json")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 DATE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d)?")
 CALL = re.compile(r"\b([A-Za-z]\w*)\s*\(([^()]*)\)")
-SYNTAX = re.compile(r"mismatched|extraneous|missing .* at |no viable|token recognition")
+SYNTAX = re.compile(r"mismatched|extraneous|missing .* at |no viable|token recognition|attendu")
 LOG = re.compile(r"^(\w+)\(.*\) (->|!!) (.*)$", re.DOTALL)
 
 
@@ -54,14 +54,20 @@ def requests():
                         "schemas": case["schemas"], "scripts": case["expressions"]}
                 if mode == "vraies":
                     yield name, "api/analyze", body
+                if mode == "vraies" and case["events"]:
+                    for artifact in re.findall(r"DEFINE ARTIFACT (\w+)", script):
+                        for state in ["", *re.findall(r"DEFINE STATE (\w+)", script)]:
+                            yield name, "api/artifact-preview", {
+                                **body, "artifact": artifact, "state": state,
+                                "event": case["events"][0]}
                 if case["events"]:
                     yield name, "api/simulate", {**body, "events": case["events"]}
 
 
 def in_scope(body):
-    """Hors du périmètre comparé : jslt (étape suivante), INCLUDE (le
-    playground Python l'ignore), langages propres à un test."""
-    if any(s.get("language", "expression") != "expression" for s in body.get("scripts", [])):
+    """Hors du périmètre comparé : INCLUDE (le playground Python l'ignore),
+    langages propres à un test."""
+    if any(s.get("language", "expression") not in ("expression", "jslt") for s in body.get("scripts", [])):
         return False
     return "INCLUDE" not in body.get("script", "")
 
@@ -72,6 +78,7 @@ def respond(path, body):
         "api/simulate": (app.SimulateRequest, app.simulate),
         "api/diagram": (app.DiagramRequest, app.diagram),
         "api/generate": (app.GenerateRequest, app.generate),
+        "api/artifact-preview": (app.ArtifactPreviewRequest, app.artifact_preview),
     }
     model, function = kinds[path]
     return json.loads(json.dumps(function(model(**body))))
@@ -103,6 +110,9 @@ def normalize(value, known):
 def errors(entries):
     """Les textes des erreurs de syntaxe viennent d'ANTLR : seule compte la
     position de la première."""
+    # Un aperçu d'artefact liste ses violations en simples textes : seul le
+    # champ fautif se compare, le reste vient de la bibliothèque de schémas.
+    entries = [{"message": e.split(": ")[0]} if isinstance(e, str) else e for e in entries]
     if any(SYNTAX.search(entry["message"]) for entry in entries):
         first = entries[0]
         return [{"line": first["line"], "column": first["column"]}]

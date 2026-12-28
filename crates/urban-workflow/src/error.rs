@@ -47,6 +47,8 @@ pub enum ErrorKind {
     Syntax,
     /// Le script n'est pas représentable en modèle de surface.
     Surface,
+    /// Une transformation JSLT a échoué, ou une action n'a pas de template.
+    Template,
     /// Une règle métier a échoué pendant l'évaluation.
     Rule,
     /// Une sortie (stockage, bus) a échoué.

@@ -541,7 +541,12 @@ impl<'a> Compiler<'a> {
                     for call in calls {
                         actions.push(ActionConfig {
                             name: call.node.name.clone(),
-                            label: String::new(),
+                            label: self
+                                .config
+                                .functions
+                                .get(&call.node.name)
+                                .map(|declared| declared.label.clone())
+                                .unwrap_or_default(),
                             delay: block.delay,
                             kind: kind.as_deref().unwrap_or(constants::PUSH_ACTION).into(),
                             arguments: self.action_arguments(call, scope)?,

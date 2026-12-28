@@ -2,9 +2,10 @@
 //! `DEFINE ARTIFACT … USING @nom`).
 //!
 //! Le document de workflow ne porte pas de code : une règle ou un artefact
-//! **désigne** sa méthode par un nom, et le script vit à côté. Deux langages
-//! sont fournis : `expression` (fichiers `.expr`) et `rust` (une fonction
-//! enregistrée par l'application). D'autres s'ajoutent par
+//! **désigne** sa méthode par un nom, et le script vit à côté. Trois langages
+//! sont fournis : `expression` (fichiers `.expr`), `jslt` (fichiers `.jslt`,
+//! avec la fonctionnalité `jslt`) et `rust` (une fonction enregistrée par
+//! l'application). D'autres s'ajoutent par
 //! [`ScriptRegistry::register_language`], sans toucher au DSL.
 
 use std::fmt;
@@ -256,8 +257,12 @@ impl fmt::Debug for ScriptRegistry {
 impl ScriptRegistry {
     /// Un registre vide, avec les langages fournis.
     pub fn new() -> Self {
-        let fournis: [Arc<dyn ScriptLanguage>; 2] =
-            [Arc::new(ExpressionLanguage), Arc::new(RustLanguage)];
+        let fournis: Vec<Arc<dyn ScriptLanguage>> = vec![
+            Arc::new(ExpressionLanguage),
+            #[cfg(feature = "jslt")]
+            Arc::new(crate::jslt::JsltLanguage::default()),
+            Arc::new(RustLanguage),
+        ];
         Self {
             languages: fournis
                 .into_iter()
@@ -281,6 +286,14 @@ impl ScriptRegistry {
         }
         self.languages.insert(name, Arc::new(language));
         Ok(())
+    }
+
+    /// Remplace un langage du même nom (ou l'ajoute), par exemple `jslt` avec
+    /// des fonctions propres à l'application. À faire avant d'enregistrer les
+    /// scripts, qui sont contrôlés par le langage en place.
+    pub fn replace_language(&mut self, language: impl ScriptLanguage + 'static) {
+        self.languages
+            .insert(language.name().to_owned(), Arc::new(language));
     }
 
     fn language(&self, name: &str) -> Result<&Arc<dyn ScriptLanguage>> {

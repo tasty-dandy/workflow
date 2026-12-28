@@ -19,6 +19,6 @@ node <ce dépôt>/tools/golden/examples.js playground/urban_workflow_playground/
 python <ce dépôt>/tools/golden/build.py /tmp/cases.json /tmp/examples.json <ce dépôt>/apps/playground-web/tests/golden.json
 ```
 
-Sont ignorés les scripts `jslt` et les `INCLUDE`, et neutralisés les
+Sont ignorés les `INCLUDE`, et neutralisés les
 identifiants, les dates du jour, et les textes d'erreur propres à une
 bibliothèque.

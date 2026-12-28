@@ -1,11 +1,10 @@
 # Écarts avec la version Python
 
-Les scripts sont compatibles et les réponses identiques sur les 779 cas de
+Les scripts sont compatibles et les réponses identiques sur les 848 cas de
 comparaison (`tools/golden`), en dehors des points ci-dessous, tous volontaires.
 
 ## Pas encore porté
 
-- langage `jslt` (artefacts, messages d'action) : étape 2 ;
 - stockage SQL : étape 3.
 
 ## Corrections
@@ -21,6 +20,12 @@ comparaison (`tools/golden`), en dehors des points ci-dessous, tous volontaires.
 - En cas d'erreur, rien n'est écrit : ni le stockage, ni les autres sorties. Au
   moment de valider, le stockage passe en premier.
 - `last_update_date` change à chaque événement intégré.
+
+- L'aperçu d'un artefact écrit en `expression` fonctionne ; il échouait en Python.
+- `$.action.label`, dans un template de message, donne le libellé du
+  `DEFINE ACTION` ; il était toujours vide en Python.
+- Une erreur dans un template de message cite l'action concernée
+  (`ErrorKind::Template`).
 
 ## Comportements propres à Rust
 
