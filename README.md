@@ -13,6 +13,7 @@ Portage en Rust de [urban-workflow](https://github.com/gaelgael5/urban-workflow)
 - **Écrire un workflow** : [guide du langage](docs/guide-dsl.md),
   [langage des règles](docs/langage-expression.md),
   [artefacts](docs/guide-artefacts.md) et [messages](docs/guide-messages.md)
+- **Enregistrer les dossiers** : [stockage SQL](docs/guide-stockage.md)
 
 ## Avancement
 
@@ -20,7 +21,7 @@ Portage en Rust de [urban-workflow](https://github.com/gaelgael5/urban-workflow)
 |---|---|---|
 | 1 | Langage, règles, schémas, moteur, stockage en mémoire, page de test | fait |
 | 2 | Artefacts et messages en JSLT, avec [urban-json](https://crates.io/crates/urban-json) | fait |
-| 3 | Stockage SQL | à faire |
+| 3 | Stockage SQL (SQLite, PostgreSQL) et verrou entre processus | fait |
 
 ## Organisation
 
@@ -44,6 +45,12 @@ Le travail se fait sur une branche tirée de `dev`.
 
 ```bash
 cargo test --workspace
+```
+
+Avec les bases de données (PostgreSQL n'est testé que si son adresse est donnée) :
+
+```bash
+URBAN_WORKFLOW_TEST_POSTGRES=postgres://postgres@localhost/postgres cargo test -p urban-workflow --all-features
 ```
 
 La page de test se construit avec `apps/playground-web/build.sh` (cible

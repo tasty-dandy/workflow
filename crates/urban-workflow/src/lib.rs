@@ -31,6 +31,8 @@ mod moment;
 mod registry;
 mod schema;
 mod script;
+#[cfg(any(feature = "postgres", feature = "sqlite"))]
+mod sql;
 mod storage;
 #[cfg(feature = "jslt")]
 mod templating;
@@ -61,6 +63,12 @@ pub use script::{
     CompiledScript, ParamType, RUST_LANGUAGE, Script, ScriptBinding, ScriptLanguage, ScriptOutput,
     ScriptRegistry,
 };
+#[cfg(any(feature = "postgres", feature = "sqlite"))]
+pub use sql::SqlStorage;
+#[cfg(feature = "postgres")]
+pub use sql::{Postgres, PostgresLocker, PostgresStorage};
+#[cfg(feature = "sqlite")]
+pub use sql::{Sqlite, SqliteStorage};
 pub use storage::{MemoryStorage, Output, Storage, Transaction, WorkflowStore};
 #[cfg(feature = "jslt")]
 pub use templating::{
@@ -75,3 +83,10 @@ pub use value::{
 /// Le moteur JSLT utilisé, pour lui ajouter des fonctions.
 #[cfg(feature = "jslt")]
 pub use urban_json;
+
+/// Le client PostgreSQL utilisé, pour régler ses connexions.
+#[cfg(feature = "postgres")]
+pub use postgres;
+/// Le client SQLite utilisé, pour régler sa connexion.
+#[cfg(feature = "sqlite")]
+pub use rusqlite;

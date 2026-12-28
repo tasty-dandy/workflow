@@ -13,4 +13,5 @@ pour l'organisation et l'avancement.
 - Une évolution du langage touche `src/dsl/`, `grammar/` et `docs/guide-dsl.md`.
 - Pas de `unwrap`/`expect` hors tests (refusé par clippy).
 - Avant de pousser : `cargo fmt`, `cargo clippy --workspace --all-targets`,
-  `cargo test --workspace`.
+  `cargo test --workspace`, et `cargo test -p urban-workflow --all-features` si le
+  stockage SQL change.
