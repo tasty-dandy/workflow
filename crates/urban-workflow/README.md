@@ -58,20 +58,28 @@ fn main() -> urban_workflow::Result<()> {
 | Règles écrites dans des fichiers | `ScriptRegistry` |
 | Valider les événements (JSON Schema en YAML) | `SchemaRegistry` |
 | Charger un répertoire de workflows et leurs fragments | `WorkflowLoader::load_directory` |
-| Stocker les dossiers | trait `Storage` |
+| Stocker les dossiers en SQL | `SqliteStorage`, `PostgresStorage` |
+| Les stocker autrement | trait `Storage` |
 | Envoyer les actions sur un bus | trait `Output` |
 | Mettre en forme les messages en JSLT | `JsltActionTranslator` et `TemplateRegistry` |
 | Les construire autrement | trait `ActionTranslator` |
-| Verrouiller entre plusieurs processus | trait `Locker` |
+| Verrouiller entre plusieurs processus | `PostgresLocker`, ou trait `Locker` |
 
 `MemoryStorage` et `MemoryLocker`, fournis, gardent tout dans le processus : ils
 conviennent aux tests, pas à une production à plusieurs instances.
+Voir le [guide du stockage](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-stockage.md).
 
 Un événement s'intègre une seule fois, et rien n'est écrit si son évaluation
 échoue : il peut être renvoyé sans risque.
 
-Deux fonctionnalités, actives par défaut : `schemas` (validation par JSON Schema) et
-`jslt` (artefacts et messages, avec [urban-json](https://crates.io/crates/urban-json)).
+## Fonctionnalités du crate
+
+| Nom | Apport | Par défaut |
+|---|---|---|
+| `schemas` | validation par JSON Schema | oui |
+| `jslt` | artefacts et messages, avec [urban-json](https://crates.io/crates/urban-json) | oui |
+| `sqlite` | stockage SQLite, compilé avec le crate (demande un compilateur C) | non |
+| `postgres` | stockage et verrou PostgreSQL | non |
 
 ## Documentation
 
@@ -79,6 +87,7 @@ Deux fonctionnalités, actives par défaut : `schemas` (validation par JSON Sche
 - [Langage des règles](https://github.com/tasty-dandy/workflow/blob/main/docs/langage-expression.md)
 - [Artefacts](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-artefacts.md)
   et [messages d'action](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-messages.md)
+- [Stockage SQL](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-stockage.md)
 - [Essayer dans le navigateur](https://tasty-dandy.github.io/workflow/)
 
 ## Licence
