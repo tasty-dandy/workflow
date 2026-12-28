@@ -359,8 +359,8 @@
       "<code>AND/OR/NOT</code>, fonctions <code>NOW()</code>, <code>DAYS_BETWEEN</code>, " +
       "<code>LENGTH</code>, <code>CONTAINS</code>…</li>" +
       "<li><code>DEFINE ARTIFACT X 'l' AS @schema USING @script;</code> puis " +
-      "<code>EXECUTE A(corps = @artifact.X)</code> : JSON produit par un script, " +
-      "validé par le schéma, remis à l'action.</li>" +
+      "<code>EXECUTE A(corps = @artifact.X)</code> : JSON produit par un script " +
+      "<code>jslt</code>, validé par le schéma, remis à l'action.</li>" +
       "<li>Code et documentation : <a href='https://github.com/tasty-dandy/workflow'>" +
       "tasty-dandy/workflow</a>.</li>" +
       "</ul>";

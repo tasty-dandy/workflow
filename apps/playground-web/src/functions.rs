@@ -6,6 +6,7 @@
 //! absente ou mal formée donne `false`, jamais une erreur.
 
 use serde_json::{Value as Json, json};
+use urban_workflow::urban_json::FunctionRegistry;
 use urban_workflow::{Args, Result, RunContext, ScriptRegistry};
 
 type Function = fn(&RunContext, &Args) -> bool;
@@ -122,6 +123,22 @@ pub(crate) fn describe() -> Json {
         })
     };
     FUNCTIONS.iter().map(describe).collect()
+}
+
+/// Fonctions d'urban-json, pour compléter les scripts jslt.
+pub(crate) fn jslt_catalogue() -> Json {
+    let functions = FunctionRegistry::builtin().iter();
+    functions
+        .map(|function| {
+            let params: Vec<_> = function.parameters.iter().map(|p| &p.name).collect();
+            json!({
+                "name": function.name,
+                "params": params,
+                "returns": function.returns,
+                "doc": function.description,
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]

@@ -66,9 +66,9 @@ def pytest_configure(config):
     _wrap(ScriptRegistry, "add_script", script)
     _wrap(WorkflowEngine, "evaluate_event",
           lambda self, payload, *a, **k: isinstance(payload, dict) and _add("events", payload))
-    for name in ("analyze", "simulate", "diagram", "generate"):
+    for name in ("analyze", "simulate", "diagram", "generate", "artifact_preview"):
         def keep(request, *a, _name=name, **k):
-            _add("requests", {"path": f"api/{_name}", "body": request.model_dump()})
+            _add("requests", {"path": f"api/{_name.replace('_', '-')}", "body": request.model_dump()})
         _wrap(app, name, keep)
 
 

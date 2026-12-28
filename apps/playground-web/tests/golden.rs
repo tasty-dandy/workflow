@@ -15,8 +15,9 @@ static UUID: LazyLock<Regex> =
     LazyLock::new(|| regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
 static DATE: LazyLock<Regex> =
     LazyLock::new(|| regex(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d)?"));
-static SYNTAX: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"mismatched|extraneous|missing .* at |no viable|token recognition"));
+static SYNTAX: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r"mismatched|extraneous|missing .* at |no viable|token recognition|attendu")
+});
 static LOG: LazyLock<Regex> = LazyLock::new(|| regex(r"(?s)^(\w+)\(.*\) (->|!!) (.*)$"));
 
 /// Même normalisation que `tools/golden/build.py`.
@@ -68,6 +69,15 @@ fn own_words(mut entry: Json) -> Json {
 }
 
 fn errors(entries: Vec<Json>) -> Json {
+    // Un aperçu d'artefact liste ses violations en simples textes : seul le
+    // champ fautif se compare, le reste vient de la bibliothèque de schémas.
+    let entries: Vec<_> = entries
+        .into_iter()
+        .map(|entry| match entry {
+            Json::String(message) => json!({"message": message.split(": ").next()}),
+            entry => entry,
+        })
+        .collect();
     let is_syntax = |entry: &Json| {
         entry["message"]
             .as_str()

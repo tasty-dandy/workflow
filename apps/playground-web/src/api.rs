@@ -8,10 +8,10 @@ use serde::Deserialize;
 use serde_json::{Map, Value as Json, json};
 use urban_workflow::dsl::surface::Surface;
 use urban_workflow::{
-    Clock, CompiledScript, EXPRESSION_LANGUAGE, Engine, Error, ErrorKind, MemoryStorage, Result,
-    RuleRegistry, RunContext, SchemaRegistry, Script, ScriptBinding, ScriptLanguage,
-    ScriptRegistry, StateInstance, Workflow, WorkflowConfig, WorkflowLoader, WorkflowScript,
-    WorkflowsConfig, parse_incoming_event, produce_artifact,
+    Clock, CompiledScript, EXPRESSION_LANGUAGE, Engine, Error, ErrorKind, JSLT_LANGUAGE,
+    MemoryStorage, Result, RuleRegistry, RunContext, SchemaRegistry, Script, ScriptBinding,
+    ScriptLanguage, ScriptRegistry, StateInstance, Workflow, WorkflowConfig, WorkflowLoader,
+    WorkflowScript, WorkflowsConfig, parse_incoming_event, produce_artifact,
 };
 
 use crate::functions;
@@ -178,7 +178,7 @@ fn add_script(registry: &mut ScriptRegistry, setting: &ScriptSetting) -> Vec<Jso
     }
     let mut errors = Vec::new();
     match setting.language.as_str() {
-        EXPRESSION_LANGUAGE => {
+        EXPRESSION_LANGUAGE | JSLT_LANGUAGE => {
             if let Err(error) = registry.add_script(name, &setting.language, &setting.source) {
                 errors.extend(syntax_entries(&error).map(|entry| in_script(entry, name)));
                 if errors.is_empty() {
@@ -186,14 +186,6 @@ fn add_script(registry: &mut ScriptRegistry, setting: &ScriptSetting) -> Vec<Jso
                 }
             }
         }
-        "jslt" => errors.push(in_script(
-            error_entry(
-                "le langage jslt n'est pas encore disponible dans la version Rust",
-                1,
-                0,
-            ),
-            name,
-        )),
         other => errors.push(in_script(
             error_entry(
                 format!("langage '{other}' non modifiable dans la page"),
@@ -411,7 +403,7 @@ fn complete_symbols(
         ("schemas", json!(names)),
         ("scripts", scripts.into()),
         ("native_scripts", functions::describe()),
-        ("jslt_functions", json!([])),
+        ("jslt_functions", functions::jslt_catalogue()),
         ("payload_properties", json!(payload)),
         ("event_properties", events),
         ("base_paths", Subject::Event.base_paths()),

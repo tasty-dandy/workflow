@@ -188,6 +188,8 @@ pub struct ResultAction {
     pub uuid: Uuid,
     /// Nom de l'action.
     pub name: String,
+    /// Libellé de l'action.
+    pub label: String,
     /// Délai avant exécution, en **minutes** (0 = immédiat).
     pub delay: u64,
     /// Nature de l'action.

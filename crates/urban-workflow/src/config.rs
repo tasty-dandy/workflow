@@ -226,6 +226,7 @@ impl ActionConfig {
         ResultAction {
             uuid: uuid::Uuid::new_v4(),
             name: self.name.clone(),
+            label: self.label.clone(),
             delay: self.delay,
             kind: self.kind.clone(),
             event_date: ctx.clock.now(),

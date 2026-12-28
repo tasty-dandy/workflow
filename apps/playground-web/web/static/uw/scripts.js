@@ -108,9 +108,11 @@
     return true;
   }
 
-  /** Langage d'un nouveau script. TODO étape 2 : jslt pour un artefact (le
-   * JSON à produire), dès que le moteur Rust sait l'exécuter. */
-  function languageFor() { return "expression"; }
+  /** Langage d'un nouveau script : jslt pour un artefact (le JSON à
+   * produire), expression pour une règle. */
+  function languageFor(users) {
+    return users.some(function (u) { return u.kind === "artifact"; }) ? "jslt" : "expression";
+  }
 
   function newSource(users) {
     if (languageFor(users) === "jslt") {

@@ -10,15 +10,16 @@ Portage en Rust de [urban-workflow](https://github.com/gaelgael5/urban-workflow)
 - **Essayer dans le navigateur** : <https://tasty-dandy.github.io/workflow/>
   (branche `dev`, tout s'exécute dans la page)
 - **Utiliser en Rust** : [README du crate](crates/urban-workflow/README.md)
-- **Écrire un workflow** : [guide du langage](docs/guide-dsl.md) et
-  [langage des règles](docs/langage-expression.md)
+- **Écrire un workflow** : [guide du langage](docs/guide-dsl.md),
+  [langage des règles](docs/langage-expression.md),
+  [artefacts](docs/guide-artefacts.md) et [messages](docs/guide-messages.md)
 
 ## Avancement
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Langage, règles, schémas, moteur, stockage en mémoire, page de test | fait |
-| 2 | Artefacts et messages en JSLT, avec [urban-json](https://crates.io/crates/urban-json) | à faire |
+| 2 | Artefacts et messages en JSLT, avec [urban-json](https://crates.io/crates/urban-json) | fait |
 | 3 | Stockage SQL | à faire |
 
 ## Organisation

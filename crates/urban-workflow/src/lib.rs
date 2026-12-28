@@ -23,6 +23,8 @@ pub mod dsl;
 mod engine;
 mod error;
 mod io;
+#[cfg(feature = "jslt")]
+mod jslt;
 mod lock;
 mod model;
 mod moment;
@@ -30,6 +32,8 @@ mod registry;
 mod schema;
 mod script;
 mod storage;
+#[cfg(feature = "jslt")]
+mod templating;
 mod text;
 mod translator;
 mod value;
@@ -44,6 +48,8 @@ pub use document::{DocumentSource, event_document, parse_incoming_event};
 pub use dsl::{EXPRESSION_LANGUAGE, WorkflowLoader, WorkflowScript};
 pub use engine::Engine;
 pub use error::{BoxError, Error, ErrorKind, Result};
+#[cfg(feature = "jslt")]
+pub use jslt::{JSLT_LANGUAGE, JsltLanguage};
 pub use lock::{LockGuard, Locker, MemoryLocker};
 pub use model::{
     Datas, Event, IncomingEvent, PushedAction, ResultAction, RunContext, StateInstance, Workflow,
@@ -56,7 +62,16 @@ pub use script::{
     ScriptRegistry,
 };
 pub use storage::{MemoryStorage, Output, Storage, Transaction, WorkflowStore};
+#[cfg(feature = "jslt")]
+pub use templating::{
+    DEFAULT_ACTION_TEMPLATE, JsltActionTranslator, MetadataRegistry, REMINDER_TEMPLATE,
+    TemplateRegistry, action_document,
+};
 pub use translator::{ActionTranslator, DefaultActionTranslator};
 pub use value::{
     Args, ArgumentValue, ArtifactPath, Computed, ContextRef, DocumentPath, Segment, Value,
 };
+
+/// Le moteur JSLT utilisé, pour lui ajouter des fonctions.
+#[cfg(feature = "jslt")]
+pub use urban_json;

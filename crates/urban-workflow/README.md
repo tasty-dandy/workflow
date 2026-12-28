@@ -60,7 +60,8 @@ fn main() -> urban_workflow::Result<()> {
 | Charger un répertoire de workflows et leurs fragments | `WorkflowLoader::load_directory` |
 | Stocker les dossiers | trait `Storage` |
 | Envoyer les actions sur un bus | trait `Output` |
-| Changer la forme des messages | trait `ActionTranslator` |
+| Mettre en forme les messages en JSLT | `JsltActionTranslator` et `TemplateRegistry` |
+| Les construire autrement | trait `ActionTranslator` |
 | Verrouiller entre plusieurs processus | trait `Locker` |
 
 `MemoryStorage` et `MemoryLocker`, fournis, gardent tout dans le processus : ils
@@ -69,13 +70,15 @@ conviennent aux tests, pas à une production à plusieurs instances.
 Un événement s'intègre une seule fois, et rien n'est écrit si son évaluation
 échoue : il peut être renvoyé sans risque.
 
-La fonctionnalité `schemas` (active par défaut) apporte la validation par JSON
-Schema.
+Deux fonctionnalités, actives par défaut : `schemas` (validation par JSON Schema) et
+`jslt` (artefacts et messages, avec [urban-json](https://crates.io/crates/urban-json)).
 
 ## Documentation
 
 - [Guide du langage](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-dsl.md)
 - [Langage des règles](https://github.com/tasty-dandy/workflow/blob/main/docs/langage-expression.md)
+- [Artefacts](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-artefacts.md)
+  et [messages d'action](https://github.com/tasty-dandy/workflow/blob/main/docs/guide-messages.md)
 - [Essayer dans le navigateur](https://tasty-dandy.github.io/workflow/)
 
 ## Licence
