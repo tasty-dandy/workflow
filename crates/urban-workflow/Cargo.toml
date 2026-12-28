@@ -1,0 +1,45 @@
+[package]
+name = "urban-workflow"
+description = "Moteur de workflow (machine à états) piloté par un DSL métier"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/urban-workflow"
+readme = "README.md"
+keywords = ["workflow", "state-machine", "dsl", "engine", "rules"]
+categories = ["parser-implementations", "development-tools"]
+exclude = ["tests"]
+
+[features]
+default = ["jslt", "schemas"]
+# Langage `jslt` des artefacts et templates des messages d'action.
+jslt = ["dep:urban-json"]
+# Validation des événements, états et artefacts par JSON Schema (écrits en YAML).
+schemas = ["dep:jsonschema", "dep:serde-saphyr"]
+# Stockage dans une base SQLite (compilée avec le crate).
+sqlite = ["dep:rusqlite"]
+# Stockage et verrou partagé dans une base PostgreSQL.
+postgres = ["dep:postgres"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+crc32fast = "1.5"
+indexmap = { version = "2.15", features = ["serde"] }
+jiff = "1.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order"] }
+sha2 = "0.11"
+uuid = { version = "1.26", features = ["v4"] }
+jsonschema = { version = "0.68", default-features = false, optional = true }
+urban-json = { version = "0.9", features = ["serde_json"], optional = true }
+postgres = { version = "0.19.15", optional = true }
+rusqlite = { version = "0.44", features = ["bundled"], optional = true }
+serde-saphyr = { version = "3.2", optional = true }
+
+[lints]
+workspace = true
