@@ -1,0 +1,33 @@
+# Écarts avec la version Python
+
+Les scripts sont compatibles et les réponses identiques sur les 779 cas de
+comparaison (`tools/golden`), en dehors des points ci-dessous, tous volontaires.
+
+## Pas encore porté
+
+- langage `jslt` (artefacts, messages d'action) : étape 2 ;
+- stockage SQL : étape 3.
+
+## Corrections
+
+- `@Doc['nom complet']` garde les espaces de la clé ; Python les retirait et ne
+  trouvait donc rien.
+- Un argument donné deux fois dans l'appel d'une règle est refusé, que la règle
+  soit écrite en code ou en script.
+- Charger deux fois le même nom et la même version de workflow est refusé.
+- Un `INCLUDE` introuvable est toujours refusé, même hors d'un répertoire.
+- Un `$_result` dont `EventId` ou `TaskId` est illisible donne une erreur
+  `InvalidIncomingEventFormat`.
+- En cas d'erreur, rien n'est écrit : ni le stockage, ni les autres sorties. Au
+  moment de valider, le stockage passe en premier.
+- `last_update_date` change à chaque événement intégré.
+
+## Comportements propres à Rust
+
+- L'horloge se donne au moteur (`Engine::with_clock`), elle n'est pas globale.
+- Une propriété du socle à `null` compte comme absente.
+- Les schémas sont vérifiés dès leur enregistrement, et `format: date-time` est
+  réellement contrôlé (les dates ISO sans fuseau sont acceptées).
+- Dans une expression, `texte * nombre` et `date - date` valent `NULL`.
+- Le journal écrit les arguments en JSON : `Regle(seuil=500) -> true`.
+- Une erreur dans un fragment cite le fichier du fragment.

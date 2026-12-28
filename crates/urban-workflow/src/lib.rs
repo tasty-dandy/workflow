@@ -1,0 +1,62 @@
+//! Moteur de workflows événementiels décrits par un langage dédié.
+//!
+//! Un workflow est une machine à états écrite dans un script : les
+//! événements qu'il écoute, les règles qui gardent ses transitions et les
+//! actions qu'il pousse. Le moteur reçoit des événements JSON, fait avancer
+//! les workflows du dossier concerné et produit les messages d'action.
+//!
+//! - [`WorkflowLoader`] compile les scripts, avec les règles
+//!   ([`RuleRegistry`]), les schémas ([`SchemaRegistry`]) et les scripts
+//!   ([`ScriptRegistry`]) de l'application ;
+//! - [`Engine`] évalue les événements ;
+//! - [`Storage`] et [`Output`] branchent la persistance et les bus.
+//!
+//! ```
+#![doc = include_str!("../examples/quickstart.rs")]
+//! ```
+
+mod artifact;
+mod config;
+pub mod constants;
+mod document;
+pub mod dsl;
+mod engine;
+mod error;
+mod io;
+mod lock;
+mod model;
+mod moment;
+mod registry;
+mod schema;
+mod script;
+mod storage;
+mod text;
+mod translator;
+mod value;
+
+pub use artifact::produce_artifact;
+pub use config::{
+    ActionConfig, DeclaredArtifact, DeclaredConstant, DeclaredEvent, DeclaredFunction,
+    EventHandlerConfig, FunctionKind, Guard, InitializerConfig, RuleConfig, Span, StateConfig,
+    TransitionConfig, WorkflowConfig, WorkflowsConfig,
+};
+pub use document::{DocumentSource, event_document, parse_incoming_event};
+pub use dsl::{EXPRESSION_LANGUAGE, WorkflowLoader, WorkflowScript};
+pub use engine::Engine;
+pub use error::{BoxError, Error, ErrorKind, Result};
+pub use lock::{LockGuard, Locker, MemoryLocker};
+pub use model::{
+    Datas, Event, IncomingEvent, PushedAction, ResultAction, RunContext, StateInstance, Workflow,
+};
+pub use moment::{Clock, Moment};
+pub use registry::{RuleOutput, RuleRegistry, Signature};
+pub use schema::{Schema, SchemaRegistry, base_event_schema, base_state_schema, dedup_hash};
+pub use script::{
+    CompiledScript, ParamType, RUST_LANGUAGE, Script, ScriptBinding, ScriptLanguage, ScriptOutput,
+    ScriptRegistry,
+};
+pub use storage::{MemoryStorage, Output, Storage, Transaction, WorkflowStore};
+pub use translator::{ActionTranslator, DefaultActionTranslator};
+pub use value::{
+    Args, ArgumentValue, ArtifactPath, Computed, ContextRef, DocumentPath, Segment, Value,
+};

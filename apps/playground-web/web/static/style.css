@@ -1,0 +1,72 @@
+/* Mise en page de la page de référence du playground (index.html). Les
+   styles des composants eux-mêmes sont dans uw/urban-workflow.css. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--uw-bg);
+  color: var(--uw-text);
+  font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--uw-panel);
+  border-bottom: 1px solid var(--uw-border);
+}
+header h1 { font-size: 16px; margin: 0; }
+header h1 span { color: var(--uw-muted); font-weight: normal; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+
+main { flex: 1; display: flex; min-height: 0; }
+
+.editor-pane { flex: 1.4; min-width: 0; border-right: 1px solid var(--uw-border); }
+
+.side-pane {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 480px;
+  background: var(--uw-panel);
+}
+#side-tabs { flex: 1; min-height: 0; }
+#side-tabs > .tabs { padding-right: 36px; }
+#side-tabs > .tabs > button { flex: 1; }
+
+/* Repli du panneau de droite : il reste une bande étroite portant le seul
+   bouton de réouverture, pour laisser toute la largeur à la zone principale
+   (X6 en autoResize suit tout seul). */
+.side-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 34px;
+  height: 38px;
+  background: none;
+  border: none;
+  color: var(--uw-muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.side-toggle:hover { color: var(--uw-text); }
+.side-pane.collapsed { flex: 0 0 36px; min-width: 36px; max-width: 36px; }
+.side-pane.collapsed #side-tabs { display: none; }
+
+@media (max-width: 900px) {
+  main { flex-direction: column; }
+  .editor-pane { min-height: 60vh; }
+  .side-pane { max-width: none; border-top: 1px solid var(--uw-border); }
+  /* Empilé : le panneau replié devient une barre basse pleine largeur. */
+  .side-pane.collapsed { flex: 0 0 38px; min-width: 0; max-width: none; }
+}

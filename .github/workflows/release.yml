@@ -1,0 +1,57 @@
+# Publie urban-workflow sur crates.io quand la version de Cargo.toml, une fois
+# sur main, n'y est pas encore. Une version publiée ne peut pas être remplacée.
+name: Publication
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          status=$(curl -sS -o index.json -w '%{http_code}' https://index.crates.io/ur/ba/urban-workflow)
+          case "$status" in
+            200) if grep -qF "\"vers\":\"$version\"" index.json; then publish=false; else publish=true; fi ;;
+            404) publish=true ;;
+            *) echo "crates.io a répondu $status" >&2; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/urban-workflow/${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo publish --locked -p urban-workflow
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: Pose l'étiquette de version
+        run: |
+          git tag "v${{ needs.version.outputs.version }}"
+          git push origin "v${{ needs.version.outputs.version }}"
